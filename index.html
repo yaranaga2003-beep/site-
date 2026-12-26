@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English Academy</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#14284b;--blue:#d9ebfb;--acc:#2f6fd0;--beige:#f6efe3}
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.6 Inter,sans-serif;background:#fff;color:var(--navy)}
+h1,h2,h3{font-family:Poppins,sans-serif;line-height:1.25;margin-bottom:.6rem}
+nav{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:.4rem;padding:.7rem 5%;background:var(--navy)}
+nav b{color:#fff;margin-inline-end:auto;font-family:Poppins}
+nav a{color:#fff;text-decoration:none;padding:.2rem .7rem;border-radius:20px;transition:.3s}
+nav a:hover,nav a.on{background:var(--acc)}
+section{padding:2.5rem 5%}
+.page{animation:in .5s ease}
+@keyframes in{from{opacity:0;transform:translateY(18px)}}
+.hero{background:linear-gradient(120deg,var(--blue),var(--beige),var(--blue));background-size:200% 200%;animation:flow 9s ease infinite;padding:5rem 5%}
+.hero h1{font-size:clamp(2rem,6vw,3.5rem);max-width:15ch}
+@keyframes flow{50%{background-position:100% 100%}}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-block:1rem}
+.card{background:#fff;border:1px solid var(--blue);border-radius:16px;padding:1.2rem;transition:transform .3s,box-shadow .3s}
+.card:hover{transform:translateY(-6px);box-shadow:0 14px 30px #14284b22}
+.rv{opacity:0;transform:translateY(30px);transition:.7s}.rv.show{opacity:1;transform:none}
+.btn{display:inline-block;border:0;border-radius:30px;background:var(--acc);color:#fff;padding:.55rem 1.2rem;font:inherit;cursor:pointer;text-decoration:none;transition:.2s;margin:.2rem 0}
+.btn:hover{transform:scale(1.05)}.btn.alt{background:var(--navy)}
+input,select{width:100%;padding:.6rem;border:1px solid #b9cbe4;border-radius:10px;font:inherit;margin-bottom:.6rem}
+form{max-width:440px}
+.bar{height:10px;background:var(--blue);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);animation:grow 1.2s ease}
+@keyframes grow{from{width:0}}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse}td,th{text-align:start;padding:.5rem;border-bottom:1px solid var(--blue)}
+.num{font:700 2rem Poppins;color:var(--acc)}
+#toast{position:fixed;bottom:1rem;inset-inline:1rem;margin:auto;width:fit-content;background:var(--navy);color:#fff;padding:.7rem 1.2rem;border-radius:30px;transform:translateY(200%);transition:.4s}
+#toast.show{transform:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<nav><b>📘 English Academy</b><a href="#home">Home</a><a href="#courses">Courses</a><a href="#book">Book</a><a href="#student">My Dashboard</a><a href="#teacher">Teacher</a></nav>
+<main id="app"></main>
+<div id="toast" role="status"></div>
+<script>
+const TEACHER='Teacher Name', PHONE='201000000000';
+const COURSES=[
+['English for Beginners','A1',8,16,1200],['General English','A2',8,16,1400],['Conversation Practice','B1',6,12,1300],
+['Grammar','B1',6,12,1100],['Business English','B2',8,16,2000],['IELTS Preparation','C1',10,20,3000]];
+const SLOTS=['10:00','12:00','16:00','18:00'], CAP=6;
+let db={user:null,books:[],hw:[{t:'Write 100 words about your day',due:'2027-01-05',ans:'',grade:'',note:''}]};
+try{db=JSON.parse(localStorage.getItem('lms'))||db}catch(e){}
+const save=()=>{try{localStorage.setItem('lms',JSON.stringify(db))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t.h);t.h=setTimeout(()=>t.classList.remove('show'),2600)}
+const opts=a=>a.map(x=>`<option>${x}</option>`).join('');
+const table=(head,rows)=>rows.length?`<div class="wrap"><table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.join('')}</table></div>`:'<p>Nothing here yet.</p>';
+const courses=()=>`<div class="grid">${COURSES.map(([n,l,w,c,p])=>`<article class="card rv"><h3>${n}</h3><p>Level ${l} · ${w} weeks · ${c} classes<br>Online or in class · max ${CAP}<br><b>${p} EGP</b></p><a class="btn" href="#book">Enroll Now</a></article>`).join('')}</div>`;
+function gcal(b){const s=b.date.replace(/-/g,'')+'T'+b.time.replace(':','')+'00';const e=s.slice(0,9)+String(+b.time.slice(0,2)+1).padStart(2,'0')+s.slice(11);
+return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(b.course)}&dates=${s}/${e}`}
+
+const views={
+home:()=>`<div class="hero"><h1>Speak English with confidence</h1><p>Private and small-group lessons with ${TEACHER}, from A1 to C1.</p><a class="btn" href="#book">Book Your First Class</a> <a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/${PHONE}">WhatsApp</a></div>
+<section class="rv"><h2>About your teacher</h2><p>Add your biography, experience and qualifications here.</p></section>
+<section><h2>Courses</h2>${courses()}</section>
+<section style="background:var(--beige)"><h2>Student reviews</h2><div class="grid"><blockquote class="card rv">Sample review: replace with a real student's words.</blockquote><blockquote class="card rv">Sample review: replace with a real student's words.</blockquote></div></section>
+<section><h2>Contact</h2><p>Phone: +${PHONE} · Email: teacher@example.com · Add your social links here.</p></section>`,
+courses:()=>`<section><h2>All courses</h2>${courses()}</section>`,
+book:()=>!db.user?views.student():`<section><h2>Book a class</h2><form id="bf">
+<label>Course<select name="course">${opts(COURSES.map(c=>c[0]))}</select></label>
+<label>Level<select name="level">${opts(['A1','A2','B1','B2','C1'])}</select></label>
+<label>Class size<select name="kind">${opts(['Group','Individual'])}</select></label>
+<label>Method<select name="mode">${opts(['Online','Offline'])}</select></label>
+<label>Date<input type="date" name="date" required></label>
+<label>Time<select name="time">${opts(SLOTS)}</select></label>
+<button class="btn">Confirm booking</button></form></section>`,
+student:()=>{if(!db.user)return `<section><h2>Create your account</h2><p>Demo sign-up: no password is collected.</p><form id="rf"><input name="name" placeholder="Full name" required><input name="email" type="email" placeholder="Email" required><input name="phone" type="tel" placeholder="Phone" required><select name="level">${opts(['A1','A2','B1','B2','C1'])}</select><select name="mode">${opts(['Online','Offline'])}</select><button class="btn">Register</button></form></section>`;
+const mine=db.books.filter(b=>b.email===db.user.email),done=mine.filter(b=>b.status!=='Upcoming'&&b.status!=='Cancelled'),att=done.filter(b=>b.status==='Present').length,pct=done.length?Math.round(att/done.length*100):0;
+return `<section><h2>Welcome, ${esc(db.user.name)}</h2><p>Level ${esc(db.user.level)} · Attendance ${pct}% (${att}/${done.length})</p><div class="bar"><i style="width:${pct}%"></i></div><button class="btn alt" data-a="out">Log out</button>
+<h3>My schedule</h3>${table(['Course','When','Type','Status','Actions'],mine.map(b=>`<tr><td>${esc(b.course)}</td><td>${b.date} ${b.time}</td><td>${b.mode}</td><td>${b.status}</td><td>${b.status==='Upcoming'?`<a target="_blank" rel="noopener" href="${gcal(b)}">Calendar</a> · <button data-a="cancel" data-i="${b.id}">Cancel</button>`:''}</td></tr>`))}
+<h3>Homework</h3>${db.hw.map((h,i)=>`<div class="card"><b>${esc(h.t)}</b><p>Due ${h.due}${h.grade?` · Grade ${esc(h.grade)} · ${esc(h.note)}`:''}</p><form class="hf" data-i="${i}"><input name="ans" value="${esc(h.ans)}" placeholder="Your answer" required><button class="btn">Submit</button></form></div>`).join('')}</section>`},
+teacher:()=>{const up=db.books.filter(b=>b.status==='Upcoming');return `<section><h2>Teacher dashboard (demo)</h2><div class="grid">${[['Students',new Set(db.books.map(b=>b.email)).size],['Upcoming classes',up.length],['Homework to grade',db.hw.filter(h=>h.ans&&!h.grade).length]].map(([k,v])=>`<div class="card">${k}<div class="num">${v}</div></div>`).join('')}</div>
+<h3>Bookings and attendance</h3>${table(['Student','Course','When','Status','Payment'],db.books.map(b=>`<tr><td>${esc(b.name)}</td><td>${esc(b.course)}</td><td>${b.date} ${b.time}</td><td><select data-f="status" data-i="${b.id}">${['Upcoming','Present','Absent','Cancelled'].map(s=>`<option ${s===b.status?'selected':''}>${s}</option>`).join('')}</select></td><td><select data-f="pay" data-i="${b.id}">${['Unpaid','Partially Paid','Paid'].map(s=>`<option ${s===b.pay?'selected':''}>${s}</option>`).join('')}</select></td></tr>`))}
+<h3>New assignment</h3><form id="af"><input name="t" placeholder="Task" required><input name="due" type="date" required><button class="btn">Add</button></form>
+<h3>Grade homework</h3>${db.hw.map((h,i)=>h.ans?`<form class="gf card" data-i="${i}"><p>${esc(h.t)}: ${esc(h.ans)}</p><input name="grade" value="${esc(h.grade)}" placeholder="Grade" required><input name="note" value="${esc(h.note)}" placeholder="Feedback"><button class="btn">Save</button></form>`:'').join('')||'<p>No submissions yet.</p>'}</section>`}
+};
+let io;
+function render(){const r=location.hash.slice(1),v=views[r]?r:'home';
+$('#app').innerHTML=`<div class="page">${views[v]()}</div>`;
+document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+v));
+io?.disconnect();io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('show')));
+document.querySelectorAll('.rv').forEach(el=>io.observe(el))}
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));
+if(f.id==='rf'){db.user=d;toast('Account created')}
+else if(f.id==='bf'){if(new Date(d.date+'T'+d.time)<new Date())return toast('Choose a future time');
+const same=db.books.filter(b=>b.date===d.date&&b.time===d.time&&b.status!=='Cancelled');
+if(same.some(b=>b.email===db.user.email))return toast('You already have a class at this time');
+if(same.length&&(d.kind==='Individual'||same.some(b=>b.kind==='Individual'||b.course!==d.course||b.mode!==d.mode)||same.length>=CAP))return toast('This slot is not available');
+db.books.push({...d,id:Date.now(),name:db.user.name,email:db.user.email,status:'Upcoming',pay:'Unpaid'});location.hash='student';toast('Booking confirmed')}
+else if(f.id==='af'){db.hw.push({...d,ans:'',grade:'',note:''});toast('Assignment added')}
+else{Object.assign(db.hw[f.dataset.i],d);toast('Saved')}
+save();render()});
+document.addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;
+if(a==='out')db.user=null;else{db.books.find(b=>b.id==e.target.dataset.i).status='Cancelled';toast('Class cancelled')}save();render()});
+document.addEventListener('change',e=>{const{f,i}=e.target.dataset;if(!f)return;db.books.find(b=>b.id==i)[f]=e.target.value;save();render()});
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+render();
+</script>
+</body>
+</html>
